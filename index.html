@@ -302,6 +302,99 @@
       animation: colorChange7 17.5s infinite;
     }
 
+    /* ---------- Download Notice Modal ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 4, 18, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .modal-backdrop.show {
+      display: flex;
+      opacity: 1;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(160deg, rgba(34, 21, 78, 0.96), rgba(16, 10, 42, 0.98));
+      border: 1px solid var(--glass-brd);
+      border-radius: 24px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 35px rgba(139, 92, 246, 0.25);
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(.2,.8,.2,1);
+      text-align: right;
+    }
+    .modal-backdrop.show .modal-card {
+      transform: translateY(0) scale(1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(39, 174, 96, 0.18);
+      border: 1px solid rgba(46, 204, 113, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .modal-steps {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .modal-steps strong {
+      color: var(--cyan);
+    }
+    .modal-close-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--violet), var(--blue));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .modal-close-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
     @media (max-width: 480px) {
       header { font-size: 20px; padding: 13px 15px; }
       .stats-bar { font-size: 11px; padding: 8px 12px; }
@@ -349,6 +442,25 @@
     </div>
   </div>
 
+  <!-- اعلان راهنمای استخراج و نصب فایل -->
+  <div id="downloadNoticeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="downloadNoticeTitle" onclick="closeDownloadNotice(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-badge">📦</div>
+        <h2 id="downloadNoticeTitle" class="modal-title">دانلود فایل آغاز شد</h2>
+      </div>
+      <p class="modal-text">
+        فایل نصب برنامه با نام <strong>«رل یاب آریانا (1).zip»</strong> در حال دانلود است. با توجه به فشرده بودن فایل، لطفاً پس از اتمام دانلود مراحل زیر را انجام دهید:
+      </p>
+      <div class="modal-steps">
+        <div>۱. وارد بخش <strong>Downloads</strong> یا مدیریت فایل دستگاه خود شوید.</div>
+        <div>۲. فایل <strong>«رل یاب آریانا (1).zip»</strong> را انتخاب و <strong>استخراج (Extract)</strong> کنید.</div>
+        <div>۳. فایل نصبی برنامه را از داخل پوشه استخراج‌شده باز کرده و مراحل نصب را تکمیل نمایید.</div>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeDownloadNotice()">متوجه شدم</button>
+    </div>
+  </div>
+
   <footer>
     <a class="footer-tab active" id="tabChat" href="index.html">
       <span class="icon">💬</span>
@@ -366,14 +478,34 @@
       }, 1800);
     });
 
+    function showDownloadNotice() {
+      const modal = document.getElementById('downloadNoticeModal');
+      modal.classList.add('show');
+    }
+
+    function closeDownloadNotice(event) {
+      if (event && event.target.id !== 'downloadNoticeModal') return;
+      const modal = document.getElementById('downloadNoticeModal');
+      modal.classList.remove('show');
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeDownloadNotice();
+      }
+    });
+
     function downloadArianaApp() {
-      const apkPath = encodeURI('app/رل یاب آریانا.apk');
+      const fileName = 'رل یاب آریانا (1).zip';
+      const zipPath = encodeURI(`app/${fileName}`);
       const link = document.createElement('a');
-      link.href = apkPath;
-      link.download = 'رل یاب آریانا.apk';
+      link.href = zipPath;
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+
+      showDownloadNotice();
     }
   </script>
   <script data-cfasync="false" src="https://bicea.org/14/e637f165e34e2068801cfb1bb6288562"></script>
